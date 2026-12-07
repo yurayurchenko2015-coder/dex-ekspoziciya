@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DEX — экспозиция одной ночи</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap">
+<style>
+/* VOICE: клубная ночь, собранная как выставка — мало слов, много экспонатов
+   IDEA: табло DEX Timetable + музейный этикетаж: каждое утверждение — экспонат с источником
+   PICTURE: настоящие посты, афиши, сайт и кадры афтермуви клуба
+   COLOUR and TYPE: чёрный, сигнальный #F34403, белый; LED Counter 7 с сайта DEX + Inter
+   LAYOUT: сцена 16:9 1600×900, масштабируется; оранжевая полоса сверху, табло-цифры, этикетки */
+@font-face{font-family:"LED Counter 7";src:url("fonts/led.woff2") format("woff2");font-display:block}
+:root{color-scheme:dark;--or:#F34403;--bk:#000;--g1:#0d0d0d;--g2:#161616;--g3:#2a2a2a;--g4:#393939;--lg:#d9d9d9;--mg:#9a9a9a;--wh:#fff;--led:"LED Counter 7",ui-monospace,monospace;--sans:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#000;color:var(--wh);font-family:var(--sans);overflow:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit}
+</style>
+</head>
+<body>
+<style>
+#viewport{position:fixed;inset:0;overflow:hidden;background:#000}
+#stage{width:1600px;height:900px;position:absolute;left:50%;top:50%;transform-origin:center center;overflow:hidden;background:#000}
+.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s;padding:92px 64px 70px}
+.slide.on{opacity:1;visibility:visible;transition:opacity .45s ease}
+.bar{position:absolute;left:0;right:0;top:0;height:8px;background:var(--or);z-index:3}
+.hd{position:absolute;top:26px;left:64px;right:64px;display:flex;align-items:center;gap:18px;font-family:var(--led);font-size:19px;letter-spacing:.5px;z-index:3}
+.hd .n{color:var(--or)}.hd .sec{color:var(--mg)}.hd .sp{margin-left:auto;color:var(--mg)}.hd .dx{color:var(--or)}
+.ft{position:absolute;left:64px;right:64px;bottom:22px;display:flex;justify-content:space-between;font-family:var(--led);font-size:14px;color:#5e5e5e;z-index:3}
+h1.t{font:800 52px/1.04 var(--sans);margin:0 0 10px;letter-spacing:-.5px;text-wrap:balance}
+h1.t .o{color:var(--or)}
+.sub{font:400 20px/1.4 var(--sans);color:var(--lg);margin:0}
+.led{font-family:var(--led)}
+.o{color:var(--or)}
+/* exhibits */
+.ex{position:absolute;margin:0;cursor:zoom-in;display:flex;flex-direction:column;gap:7px;transition:transform .25s ease}
+.ex:hover{transform:translateY(-4px)}
+.ex .im{flex:1;overflow:hidden;border-radius:6px;background:var(--g2);position:relative;outline:1px solid #ffffff14}
+.ex .im img{width:100%;height:100%;object-fit:cover;object-position:top center;display:block}
+.ex.contain .im img{object-fit:contain;background:#0b0b0b}
+.ex .im::after{content:"↗";position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:50%;background:var(--or);color:#000;font:800 17px/30px var(--sans);text-align:center;opacity:0;transition:opacity .2s}
+.ex:hover .im::after{opacity:1}
+.ex figcaption{font:500 12.5px/1.3 var(--sans);color:var(--mg);display:flex;gap:8px;align-items:baseline}
+.ex figcaption b{font:400 13px var(--led);color:var(--or);white-space:nowrap}
+.ex figcaption span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.note{position:absolute;font:400 11px/1.3 var(--sans);color:#5e5e5e}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:30px;background:var(--g3);font:500 15px var(--sans);color:var(--lg)}
+.chip.or{background:var(--or);color:#000;font-weight:700}
+.quote{font:800 40px/1.12 var(--sans);letter-spacing:-.3px}
+.tag{font:400 15px var(--led);color:var(--or);letter-spacing:.5px}
+</style>
+
+<div id="viewport"><div id="stage">
+
+<!-- 00 COVER -->
+<section class="slide" data-set="1" data-title="Вход">
+<video class="bgv" src="media/dex_postvideo.mp4" muted loop playsinline preload="auto" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.28"></video>
+<div style="position:absolute;inset:0;background:linear-gradient(90deg,#000 0%,#000d 45%,#0000 100%)"></div>
+<div class="bar"></div>
+<div style="position:absolute;left:64px;top:92px;width:960px">
+  <svg id="logoAnim" viewBox="0 0 1080 366" style="width:560px;height:auto;display:block"></svg>
+  <div class="led o" style="font-size:22px;margin:44px 0 14px">ИТОГОВЫЙ ПРОЕКТ · ВИЗУАЛЬНЫЙ БРЕНДИНГ</div>
+  <h1 class="t" style="font-size:86px;line-height:.98">Экспозиция<br>одной ночи</h1>
+  <p class="sub" style="font-size:24px;max-width:760px;margin-top:18px">Ночной клуб DEX, Москва. Четыре части проекта — три сета — <span id="exCount">60</span> экспонатов из собственных медиа клуба и прессы</p>
+</div>
+<div style="position:absolute;left:64px;bottom:64px;display:flex;gap:34px;font-family:var(--led);font-size:21px">
+  <span><span class="o">SET 1</span> ЛЕСНИКОВА МАРИЯ</span><span><span class="o">SET 2</span> ПЕРШИНА МАРИЯ</span><span><span class="o">SET 3</span> ЮРЧЕНКО ЮРИЙ</span>
+</div>
+<div class="led" style="position:absolute;right:64px;bottom:64px;font-size:21px;color:var(--mg)">55.719581, 37.686365</div>
+<div class="led" style="position:absolute;right:64px;top:34px;font-size:15px;color:var(--mg)">→ ПРОБЕЛ / СТРЕЛКИ · S — СЦЕНАРИЙ · T — ТАЙМЕР</div>
+</section>
+
+<!-- 01 TIMETABLE -->
+<section class="slide" data-set="1" data-title="Табло">
+<div class="bar"></div>
+<div class="hd"><span class="n">01</span><span class="sec">ТАБЛО</span><span class="sp">SET 1 · ЛЕСНИКОВА</span><span class="dx">DEX</span></div>
+<div style="display:grid;grid-template-columns:1fr 430px;gap:48px;height:100%">
+<div>
+  <h1 class="t">Защита идёт как ночь в DEX:<br>три сета — четыре части</h1>
+  <p class="sub" style="margin-bottom:30px">Каждое утверждение — экспонат с этикеткой: источник, дата, ссылка. Кликните по любому, и откроется оригинал</p>
+  <div id="tt" style="background:#e9e6dc;color:#111;border-radius:6px;overflow:hidden;font-family:var(--led)"></div>
+</div>
+<figure class="ex" data-ex="tg340" style="position:relative;height:690px;margin-top:10px"></figure>
+</div>
+</section>
+
+<!-- 02 PLACE -->
+<section class="slide" data-set="1" data-title="Место">
+<div class="bar"></div>
+<div class="hd"><span class="n">02</span><span class="sec">ЧАСТЬ 1 · МЕСТО</span><span class="sp">SET 1 · ЛЕСНИКОВА</span><span class="dx">DEX</span></div>
+<h1 class="t">Новое имя на месте с&nbsp;памятью</h1>
+<div class="led" style="font-size:44px;margin:12px 0 0;letter-spacing:1px"><span style="color:#555">MUTABOR</span> <span class="o">→</span> <span style="color:#777">ARMA</span> <span class="o">→</span> DEX <span class="o" style="font-size:26px;vertical-align:middle">26.07.2025</span></div>
+<figure class="ex" data-ex="afisha_name" style="left:64px;top:300px;width:610px;height:400px"></figure>
+<figure class="ex" data-ex="tg26" style="left:64px;top:742px;width:610px;height:72px"></figure>
+<figure class="ex" data-ex="site_garden" style="left:704px;top:300px;width:470px;height:300px"></figure>
+<figure class="ex" data-ex="site_aftermovies" style="left:704px;top:630px;width:470px;height:184px"></figure>
+<figure class="ex" data-ex="tg40" data-img="m_tg40.jpg" style="left:1204px;top:220px;width:332px;height:594px"></figure>
+</section>
+
+<!-- 03 NAME / BRIEF -->
+<section class="slide" data-set="1" data-title="Имя">
+<div class="bar"></div>
+<div class="hd"><span class="n">03</span><span class="sec">ЧАСТЬ 1 · БРИФ</span><span class="sp">SET 1 · ЛЕСНИКОВА</span><span class="dx">DEX</span></div>
+<h1 class="t">Задача бренда: чтобы говорили<br>«в&nbsp;DEX», а не «в&nbsp;бывшем Mutabor»</h1>
+<figure class="ex" data-ex="afisha_mutabor" style="left:64px;top:260px;width:760px;height:330px"></figure>
+<div style="position:absolute;left:64px;top:640px;width:760px">
+  <div class="tag">НАШ БРИФ · 24.09.2026 · КЛЮЧЕВАЯ ФОРМУЛА</div>
+  <div class="quote" style="margin-top:10px">История остаётся с местом.<br><span class="o">Настоящее называется DEX.</span></div>
+</div>
+<figure class="ex" data-ex="rupor_digest" data-pos="center bottom" style="left:880px;top:200px;width:330px;height:614px"></figure>
+<div style="position:absolute;left:1240px;top:210px;width:300px">
+  <div class="tag">ПЕРВЫЕ ПРИЗНАКИ</div>
+  <p style="font:700 26px/1.2 var(--sans);margin:10px 0 0">Внешняя афиша уже пишет <span class="o">«DEX:&nbsp;Ravers&nbsp;Con»</span> — без старого имени</p>
+  <div class="tag" style="margin-top:44px">ЦЕЛИ БРИФА · 12–16 НЕДЕЛЬ</div>
+  <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+    <span class="chip or">+20 п.п. — называют DEX без подсказки</span>
+    <span class="chip">≥70% правильных упоминаний</span>
+    <span class="chip">≥90% партнёров указывают DEX</span>
+  </div>
+</div>
+</section>
+
+<!-- 04 POINT -->
+<section class="slide" data-set="1" data-title="Точка">
+<div class="bar"></div>
+<div class="hd"><span class="n">04</span><span class="sec">ЧАСТЬ 2 · ИДЕЯ</span><span class="sp">SET 1 · ЛЕСНИКОВА</span><span class="dx">DEX</span></div>
+<div style="display:flex;align-items:center;gap:26px"><svg viewBox="0 0 40 40" width="56" height="56"><circle cx="20" cy="20" r="16" fill="#F34403"><animate attributeName="r" values="6;16;6" dur="2.4s" repeatCount="indefinite"/></circle></svg>
+<h1 class="t" style="margin:0">Всё начинается с&nbsp;точки</h1></div>
+<figure class="ex" data-ex="tg25" style="left:64px;top:190px;width:400px;height:624px"></figure>
+<figure class="ex" data-ex="ig_reel_point" style="left:494px;top:190px;width:500px;height:372px"></figure>
+<figure class="ex" data-ex="site_manifest" style="left:1024px;top:190px;width:512px;height:320px"></figure>
+<figure class="ex" data-ex="poster_dex1" data-pos="center bottom" style="left:494px;top:604px;width:500px;height:210px"></figure>
+<div style="position:absolute;left:1024px;top:560px;width:512px">
+  <div class="tag">ОДНА ФРАЗА — ВЕЗДЕ</div>
+  <p style="font:700 25px/1.25 var(--sans);margin:12px 0 0">Тизер-ролик · манифест сайта · подпись каждой афиши</p>
+  <p class="sub" style="font-size:17px;margin-top:12px">«DEX — это точка, с которой начинается твоё путешествие» — манифест на dexclub.net</p>
+</div>
+<div class="note" style="left:64px;bottom:44px">*Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой на территории РФ.</div>
+</section>
+
+<!-- 05 SIGN -->
+<section class="slide" data-set="1" data-title="Знак">
+<div class="bar"></div>
+<div class="hd"><span class="n">05</span><span class="sec">ЧАСТЬ 2 · ЛОГОТИП</span><span class="sp">SET 1 · ЛЕСНИКОВА</span><span class="dx">DEX</span></div>
+<h1 class="t">Четыре равных круга: ↗ D E X</h1>
+<p class="sub">Один модуль — одна точка. Знак живёт на экране, в зале, на ткани и в боте</p>
+<figure class="ex" data-ex="site_private" style="left:64px;top:240px;width:520px;height:326px"></figure>
+<figure class="ex" data-ex="bg_hero" style="left:64px;top:596px;width:520px;height:218px" data-pos="center 30%"></figure>
+<figure class="ex" data-ex="site_manifest" data-pos="left center" style="left:614px;top:240px;width:300px;height:326px"></figure>
+<figure class="ex" data-ex="tg333" data-img="m_tg333.jpg" style="left:944px;top:240px;width:300px;height:574px"></figure>
+<figure class="ex" data-ex="bot_page" style="left:614px;top:596px;width:300px;height:218px" data-pos="center 25%"></figure>
+<div style="position:absolute;left:1274px;top:240px;width:262px;display:flex;flex-direction:column;gap:16px">
+ <div><div class="tag">ОСНОВНОЙ</div><p class="sub" style="font-size:16px">оранжевые круги — сайт, афиши</p></div>
+ <div><div class="tag">ИНВЕРСНЫЙ</div><p class="sub" style="font-size:16px">белые / чёрные круги — манифест, обложка</p></div>
+ <div><div class="tag">В ПРОСТРАНСТВЕ</div><p class="sub" style="font-size:16px">световой короб над танцполом</p></div>
+ <div><div class="tag">НА НОСИТЕЛЕ</div><p class="sub" style="font-size:16px">первая футболка: круги + стрелки + точки</p></div>
+ <div><div class="tag">В ЦИФРЕ</div><p class="sub" style="font-size:16px">аватар бота DEX Timetable собран из точек</p></div>
+</div>
+</section>
+
+<!-- 06 COLOUR + TYPE -->
+<section class="slide" data-set="1" data-title="Цвет и шрифт">
+<div class="bar"></div>
+<div class="hd"><span class="n">06</span><span class="sec">ЧАСТЬ 2 · ЦВЕТ И ШРИФТ</span><span class="sp">SET 1 · ЛЕСНИКОВА</span><span class="dx">DEX</span></div>
+<div style="position:absolute;left:64px;top:92px;width:470px;height:722px;background:var(--or);border-radius:6px;padding:34px;color:#000;display:flex;flex-direction:column">
+  <div class="led" style="font-size:22px">СИГНАЛЬНЫЙ</div>
+  <div style="font:900 84px/1 var(--sans);margin-top:10px">#F34403</div>
+  <div class="led" style="font-size:20px;margin-top:14px;line-height:1.5">RGB 243 / 68 / 3<br>CMYK 0 / 72 / 99 / 5</div>
+  <div style="margin-top:auto;font:700 22px/1.25 var(--sans)">Ночью оранжевый на чёрном работает как навигация — его видно первым</div>
+</div>
+<div style="position:absolute;left:564px;top:92px;width:972px">
+  <div class="tag">LED COUNTER 7 · ДИСПЛЕЙНЫЙ</div>
+  <div class="led" id="ledType" style="font-size:78px;line-height:1.05;margin:10px 0 6px;color:#fff;min-height:84px">ОТПРАВЛЕНИЯ DEX</div>
+  <div class="led" style="font-size:26px;color:var(--mg)">0123456789 · 31.12 → 02.01 · 23:00</div>
+  <pre style="margin:18px 0 0;padding:14px 18px;background:var(--g2);border-radius:6px;font:500 15px/1.5 ui-monospace,Menlo,monospace;color:var(--lg)">/* CSS dexclub.net, 07.12.2026 */
+@font-face { font-family: Flipdot; src: url("/fonts/led-counter-7.woff2") }
+body { font-family: Inter, system-ui, sans-serif }</pre>
+  <div class="tag" style="margin-top:20px">INTER · ТЕКСТОВЫЙ</div>
+  <div style="font:800 40px/1.1 var(--sans);margin-top:6px">Билеты, правила, описания</div>
+</div>
+<figure class="ex" data-ex="site_events" style="left:564px;top:520px;width:470px;height:294px"></figure>
+<figure class="ex" data-ex="tg339" data-img="m_tg339.jpg" style="left:1064px;top:520px;width:220px;height:294px"></figure>
+<figure class="ex" data-ex="site_formats" style="left:1314px;top:520px;width:222px;height:294px" data-pos="left top"></figure>
+</section>
+
+<!-- 07 POSTERS -->
+<section class="slide" data-set="2" data-title="Афиши">
+<div class="bar"></div>
+<div class="hd"><span class="n">07</span><span class="sec">ЧАСТЬ 2 · АФИШИ</span><span class="sp">SET 2 · ПЕРШИНА</span><span class="dx">DEX</span></div>
+<h1 class="t">Одна система — разные ночи</h1>
+<p class="sub">Постоянно: круги · координаты · табло-даты · ✚ и стрелки · «Всё начинается с точки». Меняется: палитра и образ ночи</p>
+<div id="wall" style="position:absolute;left:64px;top:232px;right:64px;height:400px;display:grid;grid-template-columns:repeat(7,1fr);gap:14px"></div>
+<div style="position:absolute;left:64px;top:676px;right:64px;display:grid;grid-template-columns:1fr 1fr;gap:28px">
+ <div><div class="tag">СОБСТВЕННЫЕ НОЧИ DEX</div><p style="font:700 24px/1.25 var(--sans);margin:8px 0 0">Своя система: узнаётся без логотипа</p></div>
+ <div><div class="tag">ПАРТНЁРСКИЕ НОЧИ</div><p style="font:700 24px/1.25 var(--sans);margin:8px 0 0">Свой стиль промоутера — DEX есть только в названии площадки. Точка роста из брифа</p></div>
+</div>
+</section>
+
+<!-- 08 POSTER ANATOMY -->
+<section class="slide" data-set="2" data-title="Разбор афиши">
+<div class="bar"></div>
+<div class="hd"><span class="n">08</span><span class="sec">ЧАСТЬ 2 · РАЗБОР</span><span class="sp">SET 2 · ПЕРШИНА</span><span class="dx">DEX</span></div>
+<div style="position:absolute;left:64px;top:92px;width:560px;height:746px" id="anat">
+  <img src="img/poster_dex1.jpg" alt="Афиша DEX 1" style="width:100%;height:100%;object-fit:contain;object-position:left top;border-radius:4px">
+</div>
+<div style="position:absolute;left:680px;top:92px;width:856px">
+  <h1 class="t">Афиша как табло вылета</h1>
+  <p class="sub">Кликните по точкам на афише DEX 1 — день рождения клуба, 28–30.08.2026</p>
+  <div id="anatList" style="margin-top:26px;display:flex;flex-direction:column;gap:10px"></div>
+  <div class="ex" data-ex="poster_dex1" style="position:relative;margin-top:22px;width:320px;height:44px;cursor:zoom-in"></div>
+</div>
+</section>
+
+<!-- 09 DIGITAL PATH -->
+<section class="slide" data-set="2" data-title="Цифровой путь">
+<div class="bar"></div>
+<div class="hd"><span class="n">09</span><span class="sec">ЧАСТЬ 2 · ЦИФРОВАЯ СРЕДА</span><span class="sp">SET 2 · ПЕРШИНА</span><span class="dx">DEX</span></div>
+<h1 class="t">Канал → бот → сайт: путь гостя без разрыва</h1>
+<div style="position:absolute;left:64px;top:186px;right:64px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px;font-family:var(--led);font-size:20px">
+  <span><span class="o">01</span> КАНАЛ: ПОВОД</span><span><span class="o">02</span> БОТ: КОД ДОСТУПА</span><span><span class="o">03</span> САЙТ: БИЛЕТ</span><span><span class="o">04</span> НОЧЬ: ТАБЛО</span>
+</div>
+<figure class="ex" data-ex="tg1596" style="left:64px;top:230px;width:347px;height:584px"></figure>
+<figure class="ex" data-ex="bot_page" style="left:437px;top:230px;width:347px;height:430px"></figure>
+<figure class="ex" data-ex="site_home" style="left:810px;top:230px;width:347px;height:430px" data-pos="left top"></figure>
+<figure class="ex" data-ex="tg340" style="left:1183px;top:230px;width:353px;height:584px"></figure>
+<div style="position:absolute;left:437px;top:690px;width:720px">
+  <div class="led o" style="font-size:52px">30,5 ТЫС.</div>
+  <p class="sub" style="font-size:18px">просмотров у поста с интерактивным табло в ночь Halloweekend — сервис читают сильнее анонсов</p>
+</div>
+</section>
+
+<!-- 10 SPACE -->
+<section class="slide" data-set="2" data-title="Пространство">
+<div class="bar"></div>
+<div class="hd"><span class="n">10</span><span class="sec">ЧАСТЬ 2 · ПРОСТРАНСТВО</span><span class="sp">SET 2 · ПЕРШИНА</span><span class="dx">DEX</span></div>
+<h1 class="t">Айдентика выходит в&nbsp;зал и&nbsp;сад</h1>
+<figure class="ex" data-ex="tg17" data-img="m_tg17.jpg" style="left:64px;top:180px;width:470px;height:330px"></figure>
+<figure class="ex" data-ex="site_garden" style="left:64px;top:540px;width:470px;height:274px"></figure>
+<figure class="ex" data-ex="tg791" data-img="m_tg791.jpg" style="left:564px;top:180px;width:470px;height:634px"></figure>
+<figure class="ex" data-ex="tg1582" data-img="m_tg1582.jpg" style="left:1064px;top:180px;width:472px;height:360px"></figure>
+<figure class="ex" data-ex="site_platform" style="left:1064px;top:570px;width:472px;height:244px" data-pos="left top"></figure>
+</section>
+
+<!-- 11 REACH (PART 3) -->
+<section class="slide" data-set="2" data-title="Охват">
+<div class="bar"></div>
+<div class="hd"><span class="n">11</span><span class="sec">ЧАСТЬ 3 · РЕКЛАМА</span><span class="sp">SET 2 · ПЕРШИНА</span><span class="dx">DEX</span></div>
+<h1 class="t">Четыре контура охвата</h1>
+<div style="position:absolute;left:64px;top:172px;right:64px;display:grid;grid-template-columns:repeat(4,1fr);gap:26px">
+ <div><div class="tag">OWNED · СВОИ</div><div class="led" style="font-size:30px;margin-top:6px">14,6К TG · 19,1К IG*</div></div>
+ <div><div class="tag">ПАРТНЁРЫ</div><div style="font:700 20px/1.2 var(--sans);margin-top:6px">ставят DEX в свои макеты</div></div>
+ <div><div class="tag">EARNED · ПРЕССА</div><div style="font:700 20px/1.2 var(--sans);margin-top:6px">«Афиша Daily», «Большой Город», гости</div></div>
+ <div><div class="tag">ВНЕШНИЕ АФИШИ</div><div style="font:700 20px/1.2 var(--sans);margin-top:6px">платность не раскрыта</div></div>
+</div>
+<figure class="ex" data-ex="ig_profile" style="left:64px;top:270px;width:347px;height:250px"></figure>
+<figure class="ex" data-ex="tg482" data-img="m_tg482.jpg" style="left:64px;top:550px;width:347px;height:264px"></figure>
+<figure class="ex" data-ex="tg1594" style="left:437px;top:270px;width:347px;height:544px"></figure>
+<figure class="ex" data-ex="bg_hero" style="left:810px;top:270px;width:347px;height:250px"></figure>
+<figure class="ex" data-ex="ig_ugc_sigma" style="left:810px;top:550px;width:347px;height:264px"></figure>
+<figure class="ex" data-ex="tusovki_launchpad" style="left:1183px;top:270px;width:353px;height:544px"></figure>
+<div class="note" style="left:64px;bottom:44px">*Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой на территории РФ. Число подписчиков — на 07.12.2026.</div>
+</section>
+
+<!-- 12 MECHANICS -->
+<section class="slide" data-set="2" data-title="Механики">
+<div class="bar"></div>
+<div class="hd"><span class="n">12</span><span class="sec">ЧАСТЬ 3 · МЕХАНИКИ</span><span class="sp">SET 2 · ПЕРШИНА</span><span class="dx">DEX</span></div>
+<h1 class="t">Воронка: регистрация → код → билет → LAST&nbsp;CALL</h1>
+<div style="position:absolute;left:64px;top:178px;right:64px;height:3px;background:var(--or)"></div>
+<figure class="ex" data-ex="tg30" data-img="m_tg30.jpg" style="left:64px;top:206px;width:230px;height:300px"></figure>
+<figure class="ex" data-ex="tg1600" data-img="m_tg1600.jpg" style="left:314px;top:206px;width:230px;height:300px"></figure>
+<figure class="ex" data-ex="tg1602" style="left:564px;top:206px;width:330px;height:140px" data-pos="left center"></figure>
+<figure class="ex" data-ex="tg1582" style="left:914px;top:206px;width:300px;height:300px" data-pos="center bottom"></figure>
+<div style="position:absolute;left:564px;top:376px;width:330px">
+ <div class="led" style="font-size:22px;line-height:1.6"><span class="o">01</span> ПРЕДРЕГИСТРАЦИЯ<br><span class="o">02</span> ЗАКРЫТЫЕ ПРОДАЖИ ПО КОДУ<br><span class="o">03</span> ПРОДАЖИ ДЛЯ ВСЕХ<br><span class="o">04</span> LAST CALL</div>
+</div>
+<div class="tag" style="position:absolute;left:64px;top:540px">БОНУСЫ, КОТОРЫЕ ВОЗВРАЩАЮТ</div>
+<figure class="ex" data-ex="tg247" data-img="m_tg247.jpg" style="left:64px;top:576px;width:300px;height:238px"></figure>
+<figure class="ex" data-ex="tg333" data-img="m_tg333.jpg" style="left:394px;top:576px;width:300px;height:238px"></figure>
+<figure class="ex" data-ex="tg1788" style="left:724px;top:576px;width:490px;height:238px" data-pos="left top"></figure>
+<div style="position:absolute;left:1244px;top:206px;width:292px;display:flex;flex-direction:column;gap:22px">
+ <div><div class="tag">РОКЕТ</div><p class="sub" style="font-size:17px">карта банка = фаст-трек на входе</p></div>
+ <div><div class="tag">МЕРЧ</div><p class="sub" style="font-size:17px">футболка = доступ на бэкстейдж</p></div>
+ <div><div class="tag">ПИР</div><p class="sub" style="font-size:17px">совместный розыгрыш: 5 победителей</p></div>
+</div>
+</section>
+
+<!-- 13 RUBRICS (PART 4) -->
+<section class="slide" data-set="3" data-title="Издание">
+<div class="bar"></div>
+<div class="hd"><span class="n">13</span><span class="sec">ЧАСТЬ 4 · ИЗДАНИЕ</span><span class="sp">SET 3 · ЮРЧЕНКО</span><span class="dx">DEX</span></div>
+<h1 class="t">Издание DEX — это Telegram: 14&nbsp;рубрик</h1>
+<p class="sub">126 публикаций закодированы вручную. Нажмите на рубрику — откроется настоящий пост</p>
+<div id="pult" style="position:absolute;left:64px;top:240px;width:980px;display:grid;grid-template-columns:repeat(2,1fr);gap:10px"></div>
+<div style="position:absolute;left:1084px;top:240px;width:452px;display:flex;flex-direction:column;gap:12px" id="blocks"></div>
+</section>
+
+<!-- 14 STORIES: PIR -->
+<section class="slide" data-set="3" data-title="Сторис ПИР">
+<div class="bar"></div>
+<div class="hd"><span class="n">14</span><span class="sec">ЧАСТЬ 4 · КОНТЕНТ-ПЛАН СОБЫТИЯ</span><span class="sp">SET 3 · ЮРЧЕНКО</span><span class="dx">DEX</span></div>
+<div style="position:absolute;left:64px;top:92px;width:640px">
+  <h1 class="t">Одно событие — восемь постов</h1>
+  <p class="sub">ПИР, 13.11.2026. Реальная цепочка канала — смотрим как сторис</p>
+  <ol id="chainList" style="list-style:none;padding:0;margin:28px 0 0;display:flex;flex-direction:column;gap:8px"></ol>
+  <button id="storyPlay" class="chip or" style="margin-top:24px;font-size:17px;padding:12px 22px">▶ Запустить сторис</button>
+</div>
+<div id="story" style="position:absolute;left:820px;top:80px;width:430px;height:780px;border-radius:38px;background:#111;border:10px solid #222;overflow:hidden;box-shadow:0 30px 80px #000c">
+  <div id="sbars" style="position:absolute;top:12px;left:14px;right:14px;display:flex;gap:4px;z-index:3"></div>
+  <div id="sview" style="position:absolute;inset:0;overflow:hidden"><img id="simg" alt="" style="width:100%;display:block;transition:transform 4s linear"></div>
+  <div id="scap" class="led" style="position:absolute;left:0;right:0;bottom:0;padding:16px 18px;background:linear-gradient(transparent,#000);font-size:17px;z-index:3"></div>
+  <button id="sprev" aria-label="Назад" style="position:absolute;left:0;top:0;bottom:0;width:40%;z-index:2"></button>
+  <button id="snext" aria-label="Вперёд" style="position:absolute;right:0;top:0;bottom:0;width:60%;z-index:2"></button>
+</div>
+<div style="position:absolute;left:1290px;top:92px;width:246px">
+  <div class="tag">ФОРМУЛА ЦИКЛА</div>
+  <p style="font:600 18px/1.5 var(--sans);color:var(--lg);margin-top:10px">доступ → продажи → волны → знакомство → розыгрыш → тизер → образ → <span class="o">расписание → отчёт</span></p>
+  <p class="sub" style="font-size:15px;margin-top:16px">Отчёта в цепочке ПИР нет — это общий пробел издания</p>
+</div>
+</section>
+
+<!-- 15 DECEMBER -->
+<section class="slide" data-set="3" data-title="Декабрь">
+<div class="bar"></div>
+<div class="hd"><span class="n">15</span><span class="sec">ЧАСТЬ 4 · КОНТЕНТ-ПЛАН</span><span class="sp">SET 3 · ЮРЧЕНКО</span><span class="dx">DEX</span></div>
+<h1 class="t">Декабрь 2026: план клуба — и&nbsp;наш ритм</h1>
+<figure class="ex" data-ex="tg1840" data-img="m_tg1840.jpg" style="left:64px;top:170px;width:330px;height:644px"></figure>
+<div id="cal" style="position:absolute;left:424px;top:170px;right:64px;display:grid;grid-template-columns:repeat(5,1fr);gap:10px"></div>
+<div style="position:absolute;left:424px;top:640px;right:64px">
+  <div class="tag">НАШЕ ПРЕДЛОЖЕНИЕ · РИТМ НЕДЕЛИ</div>
+  <div id="week" style="display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-top:10px"></div>
+</div>
+</section>
+
+<!-- 16 AUDIENCE -->
+<section class="slide" data-set="3" data-title="Аудитория">
+<div class="bar"></div>
+<div class="hd"><span class="n">16</span><span class="sec">ЧАСТЬ 4 · АУДИТОРИЯ</span><span class="sp">SET 3 · ЮРЧЕНКО</span><span class="dx">DEX</span></div>
+<div style="position:absolute;left:0;top:0;width:800px;height:100%;background:url(img/frame_e.jpg) center/cover"></div>
+<div style="position:absolute;left:800px;top:0;width:800px;height:100%;background:url(img/frame_a.jpg) center/cover"></div>
+<div style="position:absolute;inset:0;background:linear-gradient(#000c,#000a 40%,#000e)"></div>
+<div class="bar"></div>
+<div style="position:absolute;left:64px;top:96px;width:700px">
+  <div class="led o" style="font-size:150px;line-height:.9">50</div>
+  <div style="font:800 40px/1.1 var(--sans)">за музыкой</div>
+  <div class="tag" style="margin-top:22px">ЯДРО · ПО САВИНКОВУ</div>
+  <p style="font:600 21px/1.4 var(--sans);margin:8px 0 0">подробности и повод обсуждать: волны лайнапа, знакомства, ранний доступ</p>
+</div>
+<div style="position:absolute;left:864px;top:96px;width:672px">
+  <div class="led" style="font-size:150px;line-height:.9">50</div>
+  <div style="font:800 40px/1.1 var(--sans)">за людьми</div>
+  <div class="tag" style="margin-top:22px">ОБОЛОЧКА</div>
+  <p style="font:600 21px/1.4 var(--sans);margin:8px 0 0">быстро и удобно: расписание, табло, важная информация, тизер</p>
+</div>
+<figure class="ex" data-ex="bg_5050" style="left:64px;top:560px;width:640px;height:254px" data-pos="left top"></figure>
+<div style="position:absolute;left:864px;top:560px;width:672px;background:#000c;border:1px solid #ffffff22;border-radius:8px;padding:24px 28px">
+  <div class="tag">СОБИРАТЕЛЬНЫЙ ОБРАЗ ЯДРА · ГИПОТЕЗА</div>
+  <div class="led" style="font-size:40px;margin-top:8px">БОГДАНА, 27</div>
+  <p class="sub" style="font-size:18px;margin-top:6px">моушн-дизайнер, Москва. Открывает каждую волну лайнапа, берёт ранний доступ, приходит к артисту, снимает мало</p>
+  <p style="font:500 13px var(--sans);color:var(--mg);margin:10px 0 0">Параметры портрета — С.В. Савинков «Управление бренд-коммуникациями», 2023, с. 84–85</p>
+</div>
+</section>
+
+<!-- 17 NEXT -->
+<section class="slide" data-set="3" data-title="Вывод">
+<div class="bar"></div>
+<div class="hd"><span class="n">17</span><span class="sec">ВЫВОД</span><span class="sp">SET 3 · ЮРЧЕНКО</span><span class="dx">DEX</span></div>
+<h1 class="t">Знак сильный. Не хватает людей и&nbsp;историй</h1>
+<div style="position:absolute;left:64px;top:190px;right:64px;display:grid;grid-template-columns:repeat(3,1fr);gap:28px">
+ <div><figure class="ex" data-ex="site_blog" style="position:relative;height:300px"></figure>
+   <div class="led o" style="font-size:24px;margin-top:20px">01 «КТО ДЕЛАЕТ DEX»</div><p class="sub" style="font-size:18px;margin-top:8px">В блоге один материал. Ежемесячное интервью: резиденты, звук, свет, сад</p></div>
+ <div><figure class="ex" data-ex="tg791" data-img="m_tg791.jpg" style="position:relative;height:300px"></figure>
+   <div class="led o" style="font-size:24px;margin-top:20px">02 ОТЧЁТ ПОСЛЕ ФЛАГМАНА</div><p class="sub" style="font-size:18px;margin-top:8px">Отчёты — 2% издания. Фото в понедельник, афтермуви — за две недели</p></div>
+ <div><figure class="ex" data-ex="rupor_ppx" style="position:relative;height:300px"></figure>
+   <div class="led o" style="font-size:24px;margin-top:20px">03 ПРАВИЛО ИМЕНИ</div><p class="sub" style="font-size:18px;margin-top:8px">«@ DEX» в каждой партнёрской афише — так бриф становится привычкой</p></div>
+</div>
+</section>
+
+<!-- 18 FINAL VIDEO -->
+<section class="slide" data-set="3" data-title="Финал">
+<div id="finalWrap" style="position:absolute;inset:0;background:#000">
+  <video id="finalV" src="media/am_dex1.mp4" playsinline preload="metadata" poster="img/am_dex1.jpg" style="width:100%;height:100%;object-fit:cover"></video>
+</div>
+<div class="bar"></div>
+<div id="finalUi" style="position:absolute;left:64px;right:64px;bottom:40px;display:flex;align-items:flex-end;gap:18px">
+  <div style="flex:1">
+    <div class="led o" style="font-size:20px">AFTERMOVIE · DEX 1 · 28.08.2026 · DEXCLUB.NET/AFTERMOVIES</div>
+    <div style="display:flex;gap:10px;margin-top:12px" id="amBtns"></div>
+  </div>
+  <div style="text-align:right">
+    <div class="led" style="font-size:64px;line-height:1">SEE YOU AT <span class="o">DEX</span></div>
+    <div style="font:600 18px var(--sans);color:var(--lg);margin-top:6px">Спасибо! Лесникова · Першина · Юрченко</div>
+  </div>
+</div>
+<button id="playBig" class="led" style="position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);width:132px;height:132px;border-radius:50%;background:var(--or);color:#000;font-size:44px">▶</button>
+</section>
+
+<!-- 19 SOURCES -->
+<section class="slide" data-set="3" data-title="Источники">
+<div class="bar"></div>
+<div class="hd"><span class="n">19</span><span class="sec">КАТАЛОГ ЭКСПОНАТОВ</span><span class="sp">ДЛЯ ВОПРОСОВ</span><span class="dx">DEX</span></div>
+<h1 class="t">Каталог: все экспонаты и источники</h1>
+<p class="sub">Дата обращения — 7 декабря 2026 года. Клик по строке открывает экспонат</p>
+<div id="catalog" style="position:absolute;left:64px;right:64px;top:196px;bottom:52px;columns:4;column-gap:26px;font:500 11.5px/1.3 var(--sans);overflow:hidden"></div>
+</section>
+
+<div class="ft" id="ft"><span>DEX / ЭКСПОЗИЦИЯ ОДНОЙ НОЧИ</span><span id="pg">00/19</span></div>
+<div id="prog" style="position:absolute;left:0;bottom:0;height:4px;background:var(--or);width:0;transition:width .4s;z-index:5"></div>
+<div id="timer" class="led" style="position:absolute;right:150px;top:26px;font-size:19px;z-index:6;display:none;padding:2px 10px;border-radius:4px;background:#000"></div>
+</div></div>
+
+<!-- overlay viewer -->
+<style>
+#ov{position:fixed;inset:0;z-index:50;background:#000e;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:none;align-items:center;justify-content:center;gap:40px;padding:3vh 4vw}
+#ov.on{display:flex;animation:ovin .35s ease}
+@keyframes ovin{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:none}}
+#ovFrame{max-height:94vh;overflow:auto;border-radius:30px;border:9px solid #222;background:#0e0e0e;box-shadow:0 30px 90px #000;scrollbar-width:thin}
+#ovFrame.wide{border-radius:10px;border-width:2px}
+#ovFrame img{display:block;width:100%}
+#ovLabel{width:340px;flex:none;background:var(--or);color:#000;border-radius:6px;padding:24px}
+#ovLabel .num{font:400 44px/1 var(--led)}
+#ovLabel .src{font:800 21px/1.25 var(--sans);margin-top:14px}
+#ovLabel .dt{font:400 18px var(--led);margin-top:12px}
+#ovLabel .ds{font:500 16px/1.4 var(--sans);margin-top:12px}
+#ovLabel a{display:inline-block;margin-top:18px;background:#000;color:#fff;text-decoration:none;padding:10px 16px;border-radius:30px;font:600 15px var(--sans)}
+@media (max-width:820px),(max-height:500px){#ov{flex-direction:column;justify-content:flex-start;overflow:auto;gap:16px;padding:64px 12px 20px}#ovLabel{width:100%;max-width:470px}#ovFrame{max-height:none;flex:none}}
+#ovClose{position:fixed;top:18px;right:24px;width:48px;height:48px;border-radius:50%;background:#222;color:#fff;font-size:24px;z-index:51}
+.ovnav{position:fixed;top:50%;width:52px;height:52px;margin-top:-26px;border-radius:50%;background:#222;color:#fff;font-size:22px;z-index:51}
+#scriptPanel{position:fixed;right:0;top:0;bottom:0;width:min(520px,92vw);z-index:60;background:#0b0b0b;border-left:3px solid var(--or);transform:translateX(105%);transition:transform .3s;overflow:auto;padding:28px 28px 60px}
+#scriptPanel.on{transform:none}
+#scriptPanel h3{font:400 18px var(--led);color:var(--or);margin:22px 0 6px}
+#scriptPanel p{font:400 16px/1.55 var(--sans);color:#ddd;margin:0}
+#scriptPanel .cur{background:#F3440318;border-radius:6px;padding:8px 10px;margin:0 -10px}
+#help{position:fixed;left:50%;transform:translateX(-50%);bottom:12px;z-index:40;display:flex;gap:6px;opacity:0;transition:opacity .3s}#help.vis{opacity:1}
+#help button{width:40px;height:40px;border-radius:50%;background:#1a1a1a;color:#bbb;font:600 15px var(--sans)}
+#help button:hover{background:var(--or);color:#000}
+.hot{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:var(--or);color:#000;font:400 16px/34px var(--led);text-align:center;box-shadow:0 0 0 6px #F3440355;animation:pulse 1.8s infinite}
+.hot.act{background:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 14px #F3440300}}
+.anI{display:flex;gap:14px;align-items:flex-start;padding:10px 14px;border-radius:6px;background:var(--g2);cursor:pointer;text-align:left}
+.anI.act{background:var(--or);color:#000}
+.anI b{font:400 20px var(--led);color:var(--or);min-width:28px}.anI.act b{color:#000}
+.anI span{font:600 18px/1.35 var(--sans)}
+.rb{display:flex;align-items:center;gap:14px;padding:11px 16px;border-radius:6px;background:var(--g2);text-align:left;transition:background .2s}
+.rb:hover{background:var(--or);color:#000}
+.rb .pc{font:400 24px var(--led);color:var(--or);min-width:58px}.rb:hover .pc{color:#000}
+.rb .nm{font:700 17px var(--sans);flex:1}.rb .bl{font:400 12px var(--led);color:var(--mg)}.rb:hover .bl{color:#000}
+.cw{background:var(--g2);border-radius:6px;padding:12px;display:flex;flex-direction:column;gap:8px;min-height:440px}
+.cw .wk{font:400 18px var(--led);color:var(--or)}
+.ce{border-radius:5px;padding:10px 12px;background:var(--g3);text-align:left;display:flex;flex-direction:column;gap:4px;transition:background .2s}
+.ce:hover{background:var(--or);color:#000}
+.ce .d{font:400 14px var(--led);color:var(--mg)}.ce:hover .d{color:#000}
+.ce .e{font:400 17px/1.15 var(--led)}
+.ce .k{font:600 12px var(--sans);color:var(--mg)}.ce:hover .k{color:#000}
+.wd{background:var(--g2);border-radius:5px;padding:10px;text-align:center}
+.wd .d{font:400 16px var(--led);color:var(--or)}.wd .r{font:700 13.5px/1.25 var(--sans);margin-top:4px}
+.wall-i{border-radius:4px;overflow:hidden;cursor:zoom-in;background:#111;transition:transform .25s}
+.wall-i:hover{transform:scale(1.04);z-index:2}
+.wall-i img{width:100%;height:100%;object-fit:cover;object-position:top}
+#tt .row{display:grid;grid-template-columns:120px 150px 1fr 200px;align-items:center;padding:16px 22px;border-bottom:2px dashed #0002;cursor:pointer;transition:background .2s}
+#tt .row:hover{background:#F3440333}
+#tt .hdr{background:var(--or);color:#000;font-size:18px;padding:12px 22px}
+#tt .tm{font-size:34px}#tt .st{font-size:22px;color:#F34403}#tt .ttl{font-size:26px}#tt .who{font-size:18px;text-align:right}
+#tt .pt{font:600 14px var(--sans);color:#555;margin-top:2px}
+</style>
+<div id="ov" role="dialog" aria-modal="true"><div id="ovFrame"></div><div id="ovLabel"></div></div>
+<button id="ovClose" style="display:none" aria-label="Закрыть">✕</button>
+<button class="ovnav" id="ovPrev" style="left:14px;display:none" aria-label="Предыдущий">‹</button>
+<button class="ovnav" id="ovNext" style="right:14px;display:none" aria-label="Следующий">›</button>
+<aside id="scriptPanel" aria-label="Сценарий защиты"></aside>
+<div id="help"><button id="bPrev" title="Назад">←</button><button id="bNext" title="Вперёд">→</button><button id="bS" title="Сценарий (S)">S</button><button id="bT" title="Таймер (T)">T</button><button id="bF" title="Во весь экран (F)">⤢</button></div>
+
+<script>
+{
+const TG='Telegram @club_dex';
+const EX={
+ tg25:['tg25.jpg',TG+' · пост №25','26.06.2025','Первый визуальный тизер: «Всё начинается с точки». 11 тыс. просмотров','https://t.me/club_dex/25'],
+ tg26:['tg26.jpg',TG+' · служебное №26','26.06.2025','Канал переименован в «DEX» — в день анонса в «Афише»','https://t.me/club_dex/26'],
+ tg17:['tg17.jpg',TG+' · пост №17','23.06.2025','Garden WIP: before/after — «Готовим новый сад!»','https://t.me/club_dex/17'],
+ tg40:['tg40.jpg',TG+' · пост №40','07.07.2025','26.07 HIGHLIGHTS: первые афиши артистов в системе кругов DEX. 21,4 тыс. просмотров','https://t.me/club_dex/40'],
+ tg30:['tg30.jpg',TG+' · пост №30','29.06.2025','Предрегистрация закрыта → закрытые продажи 1 июля → публичные 3 июля','https://t.me/club_dex/30'],
+ tg340:['tg340.jpg',TG+' · пост №340','01.11.2025','TIMETABLE Halloweekend + «Открыть табло» в мини-приложении @clubdex_bot. 30,5 тыс. просмотров','https://t.me/club_dex/340'],
+ tg339:['tg339.jpg',TG+' · пост №339','01.11.2025','IMPORTANT INFO: тайминг, 18+, правила — набрано LED-шрифтом','https://t.me/club_dex/339'],
+ tg333:['tg333.jpg',TG+' · пост №333','31.10.2025','Первый мерч: круги, стрелки, точки. Футболка = доступ на бэкстейдж','https://t.me/club_dex/333'],
+ tg482:['tg482.jpg',TG+' · пост №482','декабрь 2025','HAPPY NEW DEX FULL LINE-UP: 40+ артистов. 37,7 тыс. просмотров — пик канала','https://t.me/club_dex/482'],
+ tg247:['tg247.jpg',TG+' · пост №247','16.09.2025','Карта Рокета = фаст-трек на вечеринку открытия сезона FW 25/26','https://t.me/club_dex/247'],
+ tg627:['tg627.jpg',TG+' · пост №627','21.01.2026','Знакомство: сцена KONTRKULT, 59°57′ / 30°19′ — «from St. Petersburg with Love»','https://t.me/club_dex/627'],
+ tg791:['tg791.jpg',TG+' · пост №791','весна 2026','«Самый шумный сад!» — фотоотчёт открытия сезона + эфиры SURPRISE.FM','https://t.me/club_dex/791'],
+ tg1242:['tg1242.jpg',TG+' · пост №1242','лето 2026','Бэкстейдж инсталляции BEYOND 001 от PANTERRA на DEX 0,99','https://t.me/club_dex/1242'],
+ tg1570:['tg1570.jpg',TG+' · пост №1570','04.09.2026','Репост интервью основателя «Большому Городу» к первому дню рождения','https://t.me/club_dex/1570'],
+ tg1582:['tg1582.jpg',TG+' · пост №1582','сентябрь 2026','Фотоотчёт DEX 1 (инсталляция PANTERRA) + LAST CALL на ранний доступ FW26/27','https://t.me/club_dex/1582'],
+ tg1594:['tg1594.jpg',TG+' · репост КИСЛО №1594','11.09.2026','Партнёр КИСЛО ставит логотип DEX в шапку своего таймлайна','https://t.me/club_dex/1594'],
+ tg1596:['tg1596.jpg',TG+' · пост №1596','сентябрь 2026','DEX[TER]: «Коды доступа направлены в бот @clubdex_bot» + кнопка «Приложение DEX»','https://t.me/club_dex/1596'],
+ tg1600:['tg1600.jpg',TG+' · пост №1600','сентябрь 2026','ПИР: закрытые продажи начались, коды — в боте','https://t.me/club_dex/1600'],
+ tg1601:['tg1601.jpg',TG+' · пост №1601','16.09.2026','Анонс: RESONANCE × «Два Мяча» — музыка, технологии и дизайн','https://t.me/club_dex/1601'],
+ tg1602:['tg1602.jpg',TG+' · пост №1602','16.09.2026','«Билеты на ПИР доступны для всех!»','https://t.me/club_dex/1602'],
+ tg1678:['tg1678.jpg',TG+' · пост №1678','ноябрь 2026','ПИР: волна из 24 артистов, тема HELLRAISER','https://t.me/club_dex/1678'],
+ tg1698:['tg1698.jpg',TG+' · репост SURPRISE.FM №1698','07.10.2026','Радио-партнёр: плейлист «Сюрпризы месяца»','https://t.me/club_dex/1698'],
+ tg1779:['tg1779.jpg',TG+' · пост №1779','08.11.2026','Знакомство: лайв Shadowax на ПИР','https://t.me/club_dex/1779'],
+ tg1781:['tg1781.jpg',TG+' · пост №1781','09.11.2026','ПИР: финальная волна — включая основателя DEX','https://t.me/club_dex/1781'],
+ tg1788:['tg1788.jpg',TG+' · пост №1788','ноябрь 2026','DEX × ПИР — большой розыгрыш, условия в Instagram*','https://t.me/club_dex/1788'],
+ tg1790:['tg1790.jpg',TG+' · пост №1790','ноябрь 2026','Тизер ПИР: видео 0:09','https://t.me/club_dex/1790'],
+ tg1793:['tg1793.jpg',TG+' · репост ПИР №1793','12.11.2026','«Уже завтра»: образ вечера от ПИР','https://t.me/club_dex/1793'],
+ tg1840:['tg1840.jpg',TG+' · пост №1840','30.11.2026','РАСПИСАНИЕ НА ДЕКАБРЬ: десять событий, пять недель — контент-план от самого клуба','https://t.me/club_dex/1840'],
+ tg1846:['tg1846.jpg',TG+' · репост PRIVATE PERSONS №1846','03.12.2026','PRIVATE PERSONS X — ретроспектива к 10-летию лейбла','https://t.me/club_dex/1846'],
+ tg1854:['tg1854.jpg',TG+' · репост СТВОЛ №1854','03.12.2026','«Завтра на главной сцене DEX» — Стволовидение 2027','https://t.me/club_dex/1854'],
+ tg1856:['tg1856.jpg',TG+' · пост №1856','05.12.2026','HappyNewDEX 2027 — Kovyazin D в составе артистов','https://t.me/club_dex/1856'],
+ site_home:['site_home.jpg','dexclub.net · главная','07.12.2026','Обложка: HappyNewDEX 2026–2027 и видео из клуба','https://dexclub.net'],
+ site_events:['site_events.jpg','dexclub.net · афиша','07.12.2026','Названия и даты событий набраны LED Counter 7','https://dexclub.net/events'],
+ site_aftermovies:['site_aftermovies.jpg','dexclub.net · Aftermovies','07.12.2026','Пять афтермуви — от «Открытие DEX 26 июля 2025» до DEX 1','https://dexclub.net/aftermovies'],
+ site_garden:['site_garden.jpg','dexclub.net · блог, интервью','30.01.2026','«На территории DEX ранее находились клубы „Арма“ и „Мутабор“» — DEX Garden: LES, concrete.form, Organic Punk','https://dexclub.net/blog/dex-garden'],
+ site_blog:['site_blog.jpg','dexclub.net · блог','07.12.2026','Блог: единственный материал на дату проверки','https://dexclub.net/blog'],
+ site_manifest:['site_manifest.jpg','dexclub.net · манифест','07.12.2026','«DEX — это точка, с которой начинается твоё путешествие… DEX — терминал»','https://dexclub.net/info'],
+ site_private:['site_private.jpg','dexclub.net · аренда','07.12.2026','Обложка страницы: знак крупно, четыре круга','https://dexclub.net/private-events'],
+ site_platform:['site_platform.jpg','dexclub.net · аренда','07.12.2026','«DEX — многослойная платформа, собирающая срез городской культуры в её движении»','https://dexclub.net/private-events'],
+ site_formats:['site_formats.jpg','dexclub.net · аренда','07.12.2026','Целые экраны в сигнальном оранжевом; в углу — плеер SURPRISE.FM','https://dexclub.net/private-events'],
+ bot_page:['bot_page.jpg','Telegram · @clubdex_bot','07.12.2026','DEX Timetable — «Live timetable of @club_dex». Аватар из точек','https://t.me/clubdex_bot'],
+ ig_profile:['ig_profile.jpg','Instagram* · @dex_club','07.12.2026','19,1 тыс. подписчиков; сетка повторяет визуал канала','https://www.instagram.com/dex_club/'],
+ ig_reel_point:['ig_reel_point.jpg','Instagram* · @dex_club × @private_persons','26.06.2025','Совместная публикация: «Всё начинается с точки»','https://www.instagram.com/reel/DLXXb9vMMuf/'],
+ ig_ugc_sigma:['ig_ugc_sigma.jpg','Instagram* · @ni.ki_photo, геометка DEX','07.10.2026','Фото гостя-фотографа с геометкой DEX — earned-контент','https://www.instagram.com/p/DeM6YjxiMME/'],
+ afisha_name:['afisha_name.jpg','«Афиша Daily»','26.06.2025','«Клуб от команды Private Persons будет называться Dex. Он откроется на месте Arma»','https://daily.afisha.ru/news/99323-klub-ot-komandy-private-persons-budet-nazyvatsya-dex-on-otkroetsya-na-meste-arma/'],
+ afisha_mutabor:['afisha_mutabor.jpg','«Афиша Daily» · репортаж с первой вечеринки','28.07.2025','Задача — «чтобы все перестали называть это место Mutabor и начали называть его Dex». Выделение наше','https://daily.afisha.ru/news/100216-proshla-pervaya-vecherinka-v-moskovskom-klube-dex-kotoryy-otkrylsya-na-meste-arma/'],
+ bg_hero:['bg_hero.jpg','«Большой Город» · интервью с основателем','сентябрь 2026','Обложка: знак DEX световым коробом над танцполом','https://bg.ru/bg/weekend/industry/33373-dex-1'],
+ bg_5050:['bg_5050.jpg','«Большой Город» · интервью с основателем','сентябрь 2026','«Аудитория ходит слушать музыку или тусуется?» — «50/50». Выделение наше','https://bg.ru/bg/weekend/industry/33373-dex-1'],
+ rupor_digest:['rupor_digest.jpg','Telegram · «Рупор Москва»','декабрь 2026','Дайджест выходных: «DEX: Ravers Con» — клуб назван своим именем','https://t.me/rupor_msk/14204'],
+ rupor_ppx:['rupor_ppx.jpg','Telegram · «Рупор Москва»','декабрь 2026','«PRIVATE PERSONS X @ DEX» — правильное упоминание площадки','https://t.me/rupor_msk/14267'],
+ tusovki_launchpad:['tusovki_launchpad.jpg','Telegram · «Где тусоваться? Мск & СПб»','31.08.2026','Внешняя афиша DEX ЛАУНЧПАД: ПРОТЕЖЕ. Платность не раскрыта','https://t.me/tusovki_ru/9845'],
+ poster_dex1:['poster_dex1.jpg','dexclub.net · афиша DEX 1','28–30.08.2026','День рождения клуба: круги по углам, табло-даты, координаты, «Всё начинается с точки»','https://dexclub.net/storage/v1/object/public/event-posters/poster-1794229991523.png'],
+ poster_ny27:['poster_ny27.jpg','dexclub.net · афиша','31.12.2026','HappyNewDEX™ 2026–2027','https://dexclub.net/event/311226-dex-new-year'],
+ poster_judder:['poster_judder.jpg','dexclub.net · афиша','25.12.2026','JUDDER: «Отправления DEX», координаты, табло-даты','https://dexclub.net/event/181226-judder-dzhadder'],
+ poster_anyact:['poster_anyact.jpg','dexclub.net · афиша','26.02.2027','Any Act Night: ранний доступ и QR внутри системы DEX','https://dexclub.net/event/260227-noch-any-act'],
+ poster_dex099:['poster_dex099.jpg','dexclub.net · афиша','19–21.06.2026','DEX 0,99: координаты 55.719581, 37.686365 крупно','https://dexclub.net/storage/v1/object/public/event-posters/poster-1794229550002.png'],
+ poster_tesla:['poster_tesla.jpg','dexclub.net · афиша партнёра','25.12.2026','ТЕСЛА: стиль артиста, DEX — названием площадки','https://dexclub.net/event/251226-tesla'],
+ poster_ppx:['poster_ppx.jpg','dexclub.net · афиша партнёра','12.12.2026','PRIVATE PERSONS X: стиль лейбла','https://dexclub.net/event/121226-private-persons-x'],
+ poster_proto:['poster_proto.jpg','dexclub.net · афиша партнёра','13.12.2026','PROTOSTENOSIS: «DEX | MAIN STAGE» внутри чужого стиля','https://dexclub.net/event/131226-protometal-x-stenosis'],
+};
+const order=[];const num={};
+function exNum(k){if(!(k in num)){order.push(k);num[k]=order.length}return num[k]}
+const pad=n=>String(n).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const slides=[...document.querySelectorAll('.slide')];
+// fill figures in document order
+for(const f of document.querySelectorAll('.ex')){
+  const k=f.dataset.ex,e=EX[k];if(!e)continue;const n=exNum(k);
+  const img=f.dataset.img||e[0];const pos=f.dataset.pos||'top center';
+  if(f.tagName==='FIGURE'){
+    f.innerHTML=`<div class="im"><img loading="lazy" src="img/${img}" alt="${esc(e[3])}" style="object-position:${pos}"></div><figcaption><b>Э-${pad(n)}</b><span>${esc(e[1])} · ${esc(e[2])}</span></figcaption>`;
+  } else { f.innerHTML=`<span class="chip"><b class="led o">Э-${pad(n)}</b> ${esc(e[1])} — открыть оригинал</span>`; }
+  f.addEventListener('click',()=>openEx(k,f.closest('.slide')));
+}
+
+// overlay
+const ov=document.getElementById('ov'),fr=document.getElementById('ovFrame'),lb=document.getElementById('ovLabel');
+const oc=document.getElementById('ovClose'),op=document.getElementById('ovPrev'),on=document.getElementById('ovNext');
+let ovList=[],ovI=0;
+function openEx(k,slide,list){
+  ovList=list||[...new Set([...(slide?slide.querySelectorAll('[data-ex]'):[])].map(x=>x.dataset.ex))];
+  if(!ovList.includes(k))ovList=[k];ovI=ovList.indexOf(k);showEx();
+}
+function showEx(){
+  const k=ovList[ovI],e=EX[k],n=exNum(k);
+  const im=new Image();im.src='img/'+e[0];im.alt=e[3];
+  fr.innerHTML='';fr.appendChild(im);fr.scrollTop=0;
+  const setW=()=>{const r=im.naturalWidth/im.naturalHeight;const tall=r<0.8;fr.className=tall?'':'wide';
+    const nar=window.innerWidth<820||window.innerHeight<500;fr.style.width=nar?Math.min(470,window.innerWidth-24)+'px':(tall?Math.min(470,window.innerWidth*0.5)+'px':Math.min(im.naturalWidth*1.25,window.innerWidth*0.62)+'px');};
+  im.complete?setW():im.onload=setW;
+  lb.innerHTML=`<div class="num">Э-${pad(n)}</div><div class="src">${esc(e[1])}</div><div class="dt">${esc(e[2])}</div><div class="ds">${esc(e[3])}</div><a href="${esc(e[4])}" target="_blank" rel="noopener">Открыть оригинал ↗</a>`;
+  ov.classList.add('on');oc.style.display='block';op.style.display=on.style.display=ovList.length>1?'block':'none';
+}
+function closeEx(){ov.classList.remove('on');oc.style.display=op.style.display=on.style.display='none';}
+oc.onclick=closeEx;ov.addEventListener('click',e=>{if(e.target===ov)closeEx()});
+op.onclick=()=>{ovI=(ovI-1+ovList.length)%ovList.length;showEx()};on.onclick=()=>{ovI=(ovI+1)%ovList.length;showEx()};
+
+// logo animation (official SVG paths, recoloured)
+fetch('img/logo_white.svg').then(r=>r.text()).then(t=>{
+  const d=new DOMParser().parseFromString(t,'image/svg+xml');const paths=[...d.querySelectorAll('path')];
+  const svg=document.getElementById('logoAnim');
+  paths.forEach((p,i)=>{const q=document.createElementNS('http://www.w3.org/2000/svg','path');q.setAttribute('d',p.getAttribute('d'));q.setAttribute('fill','#F34403');q.setAttribute('fill-rule','evenodd');
+    q.style.transformBox='fill-box';q.style.transformOrigin='center';q.style.transform='scale(.06)';q.style.transition=`transform .9s cubic-bezier(.2,1.4,.4,1) ${0.25+i*0.18}s`;svg.appendChild(q);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>q.style.transform='scale(1)'));});
+}).catch(()=>{});
+
+// timetable
+const SETS=[
+ {t:'23:00',s:'SET 1',ttl:'МЕСТО И ЗНАК',who:'ЛЕСНИКОВА М.',p:'Часть 1 · бриф  +  Часть 2 · точка, логотип, цвет, шрифт',go:2,min:3.4},
+ {t:'01:30',s:'SET 2',ttl:'ОБРАЗ И ОХВАТ',who:'ПЕРШИНА М.',p:'Часть 2 · афиши, цифровая среда, пространство  +  Часть 3 · реклама',go:7,min:3.1},
+ {t:'04:00',s:'SET 3',ttl:'ГОЛОС И АУДИТОРИЯ',who:'ЮРЧЕНКО Ю.',p:'Часть 4 · издание, контент-план, ЦА  +  финал: афтермуви',go:13,min:3.1}];
+document.getElementById('tt').innerHTML=`<div class="row hdr" style="cursor:default"><span>ВРЕМЯ</span><span>СЦЕНА</span><span>СЕТ</span><span style="text-align:right">АРТИСТ</span></div>`+
+ SETS.map((x,i)=>`<div class="row" data-go="${x.go}"><span class="tm">${x.t}</span><span class="st">${x.s}</span><span><div class="ttl">${x.ttl}</div><div class="pt">${esc(x.p)}</div></span><span class="who">${x.who}</span></div>`).join('');
+document.querySelectorAll('#tt .row[data-go]').forEach(r=>r.onclick=()=>go(+r.dataset.go));
+
+// poster wall
+const W=['poster_dex1','poster_dex099','poster_ny27','poster_judder','poster_anyact','poster_tesla','poster_proto','poster_ppx'];
+const wall=document.getElementById('wall');
+const wallItems=[['poster_dex1','DEX'],['poster_dex099','DEX'],['poster_ny27','DEX'],['poster_judder','DEX'],['poster_anyact','DEX'],['poster_tesla','ПАРТНЁР'],['poster_proto','ПАРТНЁР']];
+wall.innerHTML=wallItems.map(([k,t])=>{const n=exNum(k);return `<div class="wall-i" data-ex="${k}" style="position:relative"><img src="img/${EX[k][0]}" alt="${esc(EX[k][3])}"><span class="led" style="position:absolute;left:0;right:0;bottom:0;padding:6px 8px;background:#000c;font-size:13px"><span class="o">Э-${pad(n)}</span> ${t}</span></div>`}).join('');
+wall.querySelectorAll('.wall-i').forEach(w=>w.onclick=()=>openEx(w.dataset.ex,null,wallItems.map(x=>x[0])));
+
+// anatomy hotspots
+const AN=[[50,7,'Название события набрано в духе знака: крупно, с наклоном'],[12,11,'Круги логотипа разнесены по четырём углам — рамка всей системы'],[12,30,'Даты — табло-цифры, как на экране вылетов'],[90,46,'Координаты 55.719581, 37.686365 вместо адреса: клуб как точка на карте'],[46,40,'Лайнап — пронумерованная таблица, служебный набор'],[5,57,'✚ и самолёты: пиктограммы «отправления»'],[42,93,'«Всё начинается с точки» + QR — подпись каждой афиши']];
+const anat=document.getElementById('anat'),al=document.getElementById('anatList');
+anat.insertAdjacentHTML('beforeend',AN.map((a,i)=>`<button class="hot" data-i="${i}" style="left:${a[0]}%;top:${a[1]}%">${i+1}</button>`).join(''));
+al.innerHTML=AN.map((a,i)=>`<button class="anI" data-i="${i}"><b>${pad(i+1)}</b><span>${esc(a[2])}</span></button>`).join('');
+function anSel(i){document.querySelectorAll('.hot,.anI').forEach(b=>b.classList.toggle('act',+b.dataset.i===i));}
+document.querySelectorAll('.hot,.anI').forEach(b=>b.onclick=e=>{e.stopPropagation();anSel(+b.dataset.i)});
+
+// rubric pult
+const RU=[['Лайнап / волны',21,'tg1678','ПРОДАЖА'],['Голос партнёров',14,'tg1854','ЭКОСИСТЕМА'],['Доступ и билеты',13,'tg1596','ПРОДАЖА'],['SURPRISE.FM',12,'tg1698','ЭКОСИСТЕМА'],['Расписание / табло',10,'tg340','СЕРВИС'],['Анонс',10,'tg1601','ПРОДАЖА'],['Знакомство',6,'tg627','КУЛЬТУРА'],['Тизер',4,'tg1790','ПРОДАЖА'],['Розыгрыш',4,'tg1788','КУЛЬТУРА'],['Арт и пространство',3,'tg1242','КУЛЬТУРА'],['Фото- и видеоотчёт',2,'tg1582','КУЛЬТУРА'],['Важная информация',2,'tg339','СЕРВИС'],['О клубе',1,'tg1570','КУЛЬТУРА'],['Мерч',1,'tg333','КУЛЬТУРА']];
+const pult=document.getElementById('pult');
+pult.innerHTML=RU.map(r=>{exNum(r[2]);return `<button class="rb" data-ex="${r[2]}"><span class="pc">${r[1]}%</span><span class="nm">${esc(r[0])}</span><span class="bl">${r[3]} · Э-${pad(num[r[2]])}</span></button>`}).join('');
+pult.querySelectorAll('.rb').forEach(b=>b.onclick=()=>openEx(b.dataset.ex,null,RU.map(r=>r[2])));
+document.getElementById('blocks').innerHTML=[['47%','ПРОДАЖА СОБЫТИЯ','анонс · лайнап · доступ · тизер','#F34403','#000'],['26%','ЭКОСИСТЕМА','партнёры · SURPRISE.FM','#fff','#000'],['16%','КУЛЬТУРА И ВОВЛЕЧЕНИЕ','знакомство · арт · отчёты · розыгрыши','#393939','#fff'],['11%','СЕРВИС ГОСТЯ','расписание · важная информация','#161616','#fff']]
+ .map(b=>`<div style="background:${b[3]};color:${b[4]};border-radius:6px;padding:16px 20px;display:flex;gap:18px;align-items:center"><span class="led" style="font-size:44px;color:${b[3]=='#161616'||b[3]=='#393939'?'#F34403':b[4]}">${b[0]}</span><span><div class="led" style="font-size:17px">${b[1]}</div><div style="font:500 14px var(--sans);margin-top:3px">${b[2]}</div></span></div>`).join('')+
+ `<p class="sub" style="font-size:15px">Доли — по выборке 126 публикаций из 18 срезов архива, июль 2025 — ноябрь 2026</p>`;
+
+// stories
+const CH=[['tg1600','ДОСТУП','закрытые продажи, коды в боте'],['tg1602','ДОСТУП','билеты для всех'],['tg1678','ЛАЙНАП','волна: 24 артиста'],['tg1779','ЗНАКОМСТВО','лайв Shadowax'],['tg1781','ЛАЙНАП','финальная волна'],['tg1788','РОЗЫГРЫШ','DEX × ПИР'],['tg1790','ТИЗЕР','видео 0:09'],['tg1793','ПАРТНЁР','образ вечера, «уже завтра»']];
+const cl=document.getElementById('chainList');
+cl.innerHTML=CH.map((c,i)=>{exNum(c[0]);return `<li><button class="rb" data-i="${i}" style="width:100%;padding:9px 14px"><span class="pc" style="font-size:19px;min-width:40px">${pad(i+1)}</span><span class="nm" style="font-size:16px">${c[1]} · ${esc(c[2])}</span><span class="bl">№${c[0].slice(2)}</span></button></li>`}).join('');
+const sb=document.getElementById('sbars'),simg=document.getElementById('simg'),scap=document.getElementById('scap'),sview=document.getElementById('sview');
+sb.innerHTML=CH.map(()=>'<span style="flex:1;height:4px;border-radius:2px;background:#ffffff40;overflow:hidden"><i style="display:block;height:100%;width:0;background:#fff"></i></span>').join('');
+let si=0,stT=null,playing=false;
+function story(i){si=(i+CH.length)%CH.length;const c=CH[si];simg.style.transition='none';simg.style.transform='translateY(0)';simg.src='img/'+EX[c[0]][0];
+  scap.innerHTML=`<span class="o">${pad(si+1)}/08 · ${c[1]}</span><br><span style="font-family:var(--sans);font-weight:600;font-size:15px">${esc(c[2])} · №${c[0].slice(2)}</span>`;
+  [...sb.querySelectorAll('i')].forEach((b,j)=>{b.style.transition='none';b.style.width=j<si?'100%':'0'});
+  cl.querySelectorAll('.rb').forEach((b,j)=>b.style.background=j===si?'#F34403':'');cl.querySelectorAll('.rb').forEach((b,j)=>b.style.color=j===si?'#000':'');
+  clearTimeout(stT);
+  if(playing){const bar=sb.querySelectorAll('i')[si];requestAnimationFrame(()=>{bar.style.transition='width 4.2s linear';bar.style.width='100%';
+    const go2=()=>{const h=simg.offsetHeight-sview.offsetHeight;simg.style.transition='transform 3.6s ease-in-out .4s';simg.style.transform=`translateY(${-Math.max(0,h)}px)`;};simg.complete?go2():simg.onload=go2;});
+    stT=setTimeout(()=>{if(si<CH.length-1)story(si+1);else{playing=false;document.getElementById('storyPlay').textContent='↺ Ещё раз';}},4300);}
+}
+document.getElementById('storyPlay').onclick=()=>{playing=true;document.getElementById('storyPlay').textContent='▶ Идёт показ';story(0)};
+document.getElementById('sprev').onclick=()=>story(si-1);document.getElementById('snext').onclick=()=>story(si+1);
+cl.querySelectorAll('.rb').forEach(b=>b.onclick=()=>{playing=false;story(+b.dataset.i)});
+document.getElementById('story').addEventListener('dblclick',()=>openEx(CH[si][0],null,CH.map(c=>c[0])));
+story(0);
+
+// calendar
+const CAL=[['НЕДЕЛЯ 1',[['ПТ 04','СТВОЛОВИДЕНИЕ 2027','вечер','tg1854'],['СБ 05','RAVERS CON','вечер','rupor_digest']]],
+ ['НЕДЕЛЯ 2',[['ПТ 11','MONASTERIO CLOSING','ночь','site_events'],['СБ 12','PRIVATE PERSONS X','ночь','tg1846'],['ВС 13','PROTOMETAL × STENOSIS','день','poster_proto']]],
+ ['НЕДЕЛЯ 3',[['ПТ 18','СКТБ × GALAXYDROME','ночь','site_events'],['СБ 19','ЗИМНЯЯ СКАЗКА','ночь','tg1840']]],
+ ['НЕДЕЛЯ 4',[['ПТ 25','ТЕСЛА','вечер','poster_tesla'],['ПТ 25','JUDDER','ночь','poster_judder']]],
+ ['НЕДЕЛЯ 5',[['ЧТ 31','HAPPYNEWDEX 2027','ночь','tg1856'],['','афиша','','poster_ny27']]]];
+const calKeys=[];CAL.forEach(w=>w[1].forEach(e=>calKeys.push(e[3])));
+document.getElementById('cal').innerHTML=CAL.map(w=>`<div class="cw"><div class="wk">${w[0]}</div>${w[1].map(e=>{exNum(e[3]);return `<button class="ce" data-ex="${e[3]}"><span class="d">${e[0]} ${e[2]?'· '+e[2].toUpperCase():''}</span><span class="e">${esc(e[1])}</span><span class="k">Э-${pad(num[e[3]])} · открыть</span></button>`}).join('')}</div>`).join('');
+document.querySelectorAll('#cal .ce').forEach(b=>b.onclick=()=>openEx(b.dataset.ex,null,[...new Set(calKeys)]));
+document.querySelectorAll('#cal .cw').forEach(c=>c.style.minHeight='440px');
+document.getElementById('week').innerHTML=[['ПН','Отчёт уикенда'],['ВТ','Анонс + доступ'],['СР','Волна лайнапа'],['ЧТ','Знакомство · интервью'],['ПТ','На этой неделе + важная инфо'],['СБ','Расписание · табло'],['ВС','Дайджест партнёров']].map(d=>`<div class="wd"><div class="d">${d[0]}</div><div class="r">${d[1]}</div></div>`).join('');
+
+// aftermovie buttons
+const AM=[['DEX 1','am_dex1.mp4','AFTERMOVIE · DEX 1 · 28.08.2026'],['DEX 0,99','am_dex099.mp4','AFTERMOVIE · DEX 0,99 · 19.06.2026'],['ОСЕНЬ/ЗИМА 25/26','am_fw2526.mp4','AFTERMOVIE · DEX «ОСЕНЬ/ЗИМА» 25/26 · 27.09.2025']];
+const fv=document.getElementById('finalV'),pb=document.getElementById('playBig');
+document.getElementById('amBtns').innerHTML=AM.map((a,i)=>`<button class="chip${i?'':' or'}" data-i="${i}">${a[0]}</button>`).join('');
+document.querySelectorAll('#amBtns .chip').forEach(b=>b.onclick=()=>{const a=AM[+b.dataset.i];fv.src='media/'+a[1];fv.play().catch(()=>{});pb.style.display='none';
+  document.querySelectorAll('#amBtns .chip').forEach(x=>x.classList.toggle('or',x===b));document.querySelector('#finalUi .led.o').textContent=a[2]+' · DEXCLUB.NET/AFTERMOVIES';});
+pb.onclick=()=>{fv.play().catch(()=>{});pb.style.display='none'};
+fv.onclick=()=>{if(fv.paused){fv.play();pb.style.display='none'}else{fv.pause();pb.style.display='block'}};
+
+// catalog
+const cat=document.getElementById('catalog');
+cat.innerHTML=order.map(k=>{const e=EX[k];return `<div style="break-inside:avoid;padding:3px 0;border-bottom:1px solid #222;cursor:pointer" data-ex="${k}"><span class="led o">Э-${pad(num[k])}</span> <b>${esc(e[1])}</b> · ${esc(e[2])}<br><a href="${esc(e[4])}" target="_blank" rel="noopener" style="color:#777;font-size:10.5px;word-break:break-all">${esc(e[4].replace('https://',''))}</a></div>`}).join('')+
+ `<div style="break-inside:avoid;padding:8px 0;color:#888">Методика ЦА: Савинков С.В. Управление бренд-коммуникациями. — М.: КНОРУС, 2023. Кадры финала — официальные афтермуви DEX, dexclub.net/aftermovies. *Instagram принадлежит компании Meta, признанной экстремистской организацией и запрещённой на территории РФ.</div>`;
+cat.querySelectorAll('[data-ex]').forEach(d=>d.addEventListener('click',e=>{if(e.target.tagName!=='A')openEx(d.dataset.ex,null,order)}));
+
+// LED typing on colour slide
+const LT=['ОТПРАВЛЕНИЯ DEX','31.12 → 02.01','ВАЖНАЯ ИНФОРМАЦИЯ','TIMETABLE'];let lti=0;
+setInterval(()=>{const el=document.getElementById('ledType');if(!el)return;lti=(lti+1)%LT.length;el.textContent=LT[lti];},2200);
+
+// script
+const SC={
+0:['ЛЕСНИКОВА','Добрый день! Мы — Мария Лесникова, Мария Першина и Юрий Юрченко. Наш бренд — московский клуб DEX. Мы не стали делать слайды со словами: мы проведём вас по экспозиции одной ночи в DEX. Каждое утверждение здесь — экспонат с этикеткой: источник, дата и ссылка.'],
+1:['ЛЕСНИКОВА','Защита устроена как ночь в клубе — как табло DEX Timetable: три сета, у каждого свой спикер. Первый сет — место и знак, второй — образ и охват, третий — голос и аудитория. По любому экспонату можно кликнуть — откроется оригинал. Справа — настоящее табло клуба из Telegram.'],
+2:['ЛЕСНИКОВА','Начнём с места. 26 июня 2025 года «Афиша Daily» пишет: клуб от команды Private Persons будет называться DEX и откроется на месте Arma. В тот же день канал клуба переименовывается в DEX. Сам клуб в блоге признаёт: раньше здесь были «Арма» и «Мутабор». 26 июля 2025 — первая ночь: справа хайлайты лайнапа, на сайте — афтермуви открытия.'],
+3:['ЛЕСНИКОВА','Отсюда задача, с которой начался проект, — бриф, часть первая. Через два дня после открытия «Афиша» цитирует режиссёра Артёма Ганжу: перед командой стоит задача, чтобы место перестали называть Mutabor и начали называть DEX. Наша формула: история остаётся с местом, настоящее называется DEX. Цели — на 20 пунктов больше людей, которые называют DEX без подсказки, и правильное имя у партнёров. Первые признаки уже есть: «Рупор Москва» в декабре пишет «DEX: Ravers Con» — без старого имени.'],
+4:['ЛЕСНИКОВА','Как бренд отвечает визуально? Первым же тизером: «Всё начинается с точки». Ролик вышел 26 июня 2025 года в канале и совместной публикацией с Private Persons в Instagram. Фраза стала постоянной: она есть в манифесте сайта — «DEX — это точка, с которой начинается путешествие» — и в подвале каждой афиши.'],
+5:['ЛЕСНИКОВА','Из точки вырастает знак: четыре равных круга — стрелка, D, E, X. Он работает в основном и инверсном варианте на сайте, в пространстве — световой короб над танцполом на обложке «Большого Города», на ткани — первая футболка DEX. Даже аватар бота собран из точек.'],
+6:['ЛЕСНИКОВА','Цвет — сигнальный оранжевый #F34403: им залиты целые экраны сайта, ночью его видно первым. Шрифт — LED Counter 7, точечное табло: в коде сайта он подключён файлом led-counter-7. Им набраны даты, названия событий и даже «Важная информация». Этот шрифт — в нашей презентации, мы взяли его с сайта клуба. Текст — Inter. Передаю слово Марии Першиной.'],
+7:['ПЕРШИНА','Мой сет — образ и охват. Афиши DEX — одна система для разных ночей. Постоянное: круги логотипа, координаты вместо адреса, табло-даты, плюсы и стрелки, подпись «Всё начинается с точки». Меняются палитра и образ события. А партнёрские ночи — ТЕСЛА, Protostenosis — живут в стиле промоутера, DEX в них — только название площадки. Это точка роста из брифа: правило имени для партнёров.'],
+8:['ПЕРШИНА','Разберём одну афишу — день рождения DEX 1. (Кликаем по точкам.) Круги разнесены по углам и держат рамку. Даты — табло-цифры. Координаты 55.719581, 37.686365 вместо адреса: клуб — точка на карте. Плюсы и самолёты — пиктограммы отправлений. Внизу — QR и фирменная подпись. Афиша читается как табло вылета — отсюда «Отправления DEX» в шапках других афиш.'],
+9:['ПЕРШИНА','Цифровая среда — это путь гостя без разрыва. Канал даёт повод: «закрытые продажи начались». Коды доступа приходят в бот. Билет — на сайте. А в ночь события бот открывает интерактивное табло. Пост с табло Halloweekend собрал 30,5 тысячи просмотров — сервис читают сильнее анонсов.'],
+10:['ПЕРШИНА','Айдентика выходит в пространство. Июнь 2025 — сад «до и после». В блоге — интервью: DEX Garden делали бюро LES, concrete.form и Organic Punk. Весной — «самый шумный сад» и эфиры SURPRISE.FM, на DEX 1 — инсталляция PANTERRA. На странице аренды клуб формулирует себя как многослойную платформу городской культуры.'],
+11:['ПЕРШИНА','Часть третья — реклама. Собственные медиа: канал — 14,6 тысячи, Instagram — 19,1 тысячи, сайт и бот. Партнёры: КИСЛО ставит логотип DEX в свой таймлайн. Заработанные медиа: «Большой Город» и фото гостей с геометкой DEX. Внешние афиши — например, «Где тусоваться?»: платность этих размещений не раскрыта, поэтому так и подписываем.'],
+12:['ПЕРШИНА','Механики — это воронка: предрегистрация, закрытые продажи по коду, продажи для всех и LAST CALL. И бонусы, которые возвращают: карта Рокета даёт фаст-трек, футболка — доступ на бэкстейдж, с ПИР — совместный розыгрыш. Передаю слово Юрию.'],
+13:['ЮРЧЕНКО','Мой сет — голос и аудитория, часть четвёртая. Корпоративное издание DEX — это Telegram. Мы закодировали 126 публикаций и нашли 14 рубрик: почти половина продаёт событие, четверть — голос партнёров, 16% — культура, 11% — сервис. Нажмём «Знакомство»: сцена KONTRKULT — «from St. Petersburg with Love», 59°57′ / 30°19′.'],
+14:['ЮРЧЕНКО','Как рубрики складываются в контент-план? Вот реальная цепочка одного события — ПИР, 13 ноября. Запускаю как сторис: закрытые продажи, продажи для всех, волна артистов, знакомство с Shadowax, финальная волна, розыгрыш, тизер и образ вечера. Восемь постов — один сценарий. Отчёта нет — это общий пробел.'],
+15:['ЮРЧЕНКО','Контент-план клуб публикует и сам: 30 ноября — «Расписание на декабрь», десять событий за пять недель. Каждую ячейку можно открыть: Стволовидение, юбилей Private Persons, ТЕСЛА, Новый год с Kovyazin D. А ниже — наш ритм недели: понедельник — отчёт, вторник — доступ, среда — лайнап, четверг — знакомство и интервью.'],
+16:['ЮРЧЕНКО','Для кого всё это? Основатель отвечает «Большому Городу»: аудитория — 50 на 50, половина за музыкой, половина за людьми. По Савинкову это ядро и оболочка. Ядру нужны подробности — лайнапы, знакомства, ранний доступ. Оболочке — быстро и удобно: расписание, табло, важная информация. Собирательный образ ядра — Богдана, 27 лет, моушн-дизайнер.'],
+17:['ЮРЧЕНКО','Вывод: визуальная система DEX цельная — точка, четыре круга, оранжевый сигнал и табло. Слабое место — люди и истории: в блоге один материал, отчётов — 2%. Поэтому три шага: рубрика «Кто делает DEX», отчёт после каждого флагмана и правило «@ DEX» в каждой партнёрской афише — так бриф становится привычкой.'],
+18:['ЮРЧЕНКО','И напоследок — сама ночь: официальное афтермуви DEX 1. (Запускаем видео 20–30 секунд.) Спасибо! SEE YOU AT DEX.'],
+19:['ВСЕ','Каталог экспонатов — для вопросов комиссии: каждый экспонат открывается по клику.']};
+const sp=document.getElementById('scriptPanel');
+sp.innerHTML=`<div class="led o" style="font-size:22px">СЦЕНАРИЙ ЗАЩИТЫ · 9 МИН</div><p style="color:#888;margin-top:6px">Каждый знает все части — на случай замены спикера. Клик по блоку — переход к слайду.</p>`+
+ Object.entries(SC).map(([i,[w,t]])=>`<div data-s="${i}" style="cursor:pointer"><h3>${pad(i)} · ${w} · ${esc(slides[i].dataset.title)}</h3><p>${esc(t)}</p></div>`).join('');
+sp.querySelectorAll('[data-s]').forEach(d=>d.onclick=()=>go(+d.dataset.s));
+
+// navigation
+let cur=0;const pg=document.getElementById('pg'),prog=document.getElementById('prog'),ft=document.getElementById('ft');
+function go(i){i=Math.max(0,Math.min(slides.length-1,i));slides[cur].classList.remove('on');cur=i;slides[cur].classList.add('on');
+  pg.textContent=pad(cur)+'/'+pad(slides.length-1);prog.style.width=(cur/(slides.length-1)*100)+'%';
+  ft.style.display=(cur===0||cur===18)?'none':'flex';
+  document.querySelectorAll('.bgv').forEach(v=>{cur===0?v.play().catch(()=>{}):v.pause()});
+  if(cur!==18){fv.pause();pb.style.display='block'}
+  if(cur!==14){playing=false;clearTimeout(stT)}
+  sp.querySelectorAll('[data-s]').forEach(d=>d.classList.toggle('cur',+d.dataset.s===cur));
+  const c=sp.querySelector('.cur');if(c&&sp.classList.contains('on'))c.scrollIntoView({block:'center',behavior:'smooth'});
+  setTimer();try{history.replaceState(null,'','#s'+cur)}catch(e){}
+}
+document.getElementById('bPrev').onclick=()=>go(cur-1);document.getElementById('bNext').onclick=()=>go(cur+1);
+document.getElementById('bS').onclick=()=>sp.classList.toggle('on');
+document.getElementById('bF').onclick=()=>{const d=document.documentElement;try{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{(d.requestFullscreen||d.webkitRequestFullscreen).call(d)}}catch(e){}};
+addEventListener('keydown',e=>{
+  if(ov.classList.contains('on')){if(e.key==='Escape')closeEx();if(e.key==='ArrowRight')on.click();if(e.key==='ArrowLeft')op.click();return;}
+  if(['ArrowRight','PageDown',' ','Enter'].includes(e.key)){e.preventDefault();go(cur+1)}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(e.key)){e.preventDefault();go(cur-1)}
+  else if(e.key==='s'||e.key==='ы'){sp.classList.toggle('on')}
+  else if(e.key==='t'||e.key==='е'){tm.style.display=tm.style.display==='none'?'block':'none'}
+  else if(e.key==='f'||e.key==='а'){document.getElementById('bF').click()}
+  else if(['1','2','3'].includes(e.key)){go(SETS[+e.key-1].go)}
+  else if(e.key==='Home')go(0);else if(e.key==='Escape')sp.classList.remove('on');
+});
+// timer per set
+const tm=document.getElementById('timer');let setStart={},t0=Date.now();
+function setOf(i){return i<7?0:i<13?1:2}
+function setTimer(){const s=setOf(cur);if(!(s in setStart))setStart[s]=Date.now();}
+document.getElementById('bT').onclick=()=>{tm.style.display=tm.style.display==='none'?'block':'none'};
+setInterval(()=>{const s=setOf(cur);const el=(Date.now()-(setStart[s]||Date.now()))/1000;const tot=(Date.now()-t0)/1000;
+  const f=x=>pad(Math.floor(x/60))+':'+pad(Math.floor(x%60));const lim=SETS[s].min*60;
+  tm.innerHTML=`SET ${s+1} <span style="color:${el>lim?'#ff4d4d':el>lim*0.8?'#F34403':'#fff'}">${f(el)}</span> / ${f(lim)} · ВСЕГО ${f(tot)}`;},500);
+
+// scale
+const st=document.getElementById('stage');
+function fit(){const vp=document.getElementById('viewport');const w=vp.clientWidth||innerWidth,h=vp.clientHeight||innerHeight;const s=Math.min(w/1600,h/900);st.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('orientationchange',()=>setTimeout(fit,200));if(window.visualViewport)visualViewport.addEventListener('resize',fit);document.addEventListener('fullscreenchange',()=>setTimeout(fit,50));
+addEventListener('resize',fit);fit();
+// swipe
+let tx=null;st.addEventListener('touchstart',e=>tx=e.touches[0].clientX,{passive:true});
+st.addEventListener('touchend',e=>{if(tx==null)return;const d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>60)go(cur+(d<0?1:-1));tx=null});
+document.getElementById('exCount').textContent=order.length;
+const help=document.getElementById('help');let hT=null;addEventListener('mousemove',()=>{help.classList.add('vis');clearTimeout(hT);hT=setTimeout(()=>help.classList.remove('vis'),2200)});
+const h=parseInt((location.hash||'').replace('#s',''));go(isNaN(h)?0:h);
+}
+</script>
+</body>
+</html>
